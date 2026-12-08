@@ -136,7 +136,7 @@ el 5,7 %.
 
 | Qué | Estado |
 |---|---|
-| Semver, rangos, requisitos, resolutor, explicaciones, fuentes, CLI | **34 tests** en VM y nativo (`make test`, `make test-native`), raylang 1.27.110 |
+| Semver, rangos, requisitos, resolutor, explicaciones, fuentes, CLI | **34 tests** en VM y nativo (`make test`, `make test-native`), raylang 1.27.129 |
 | VM frente a nativo | `make diff`: 14 órdenes con la misma salida en los dos motores |
 | Índices de disco | `make stress`: 600 paquetes escritos y leídos de JSON |
 
@@ -148,10 +148,10 @@ historia suficiente.
 
 Once bugs y huecos de raylang, con su reproducción mínima (raylang 1.27.95), registrados en
 `ray-apps/findings/` (campaña `raysolve-1.27.95`) como #352–#362, en este mismo orden. Re-medidos
-con 1.27.103, 1.27.107, 1.27.108 y 1.27.110 (una campaña `raysolve-<versión>` por release): de los
-doce (con el punto 12), once arreglados y uno a medias. Los rodeos de los arreglados ya se
-quitaron del código, salvo el del punto 9. Los que quedan (tres `let` anotados, punto 7) están
-marcados en el código. El punto 12 apareció con 1.27.107 y se arregló en 1.27.110.
+con 1.27.103, 1.27.107, 1.27.108, 1.27.110 y 1.27.129 (una campaña `raysolve-<versión>` por
+release): los doce (con el punto 12) están arreglados. Los rodeos ya se quitaron del código, salvo
+el del punto 9; los tres `let` anotados del punto 7 se quitaron con 1.27.129. El punto 12 apareció
+con 1.27.107 y se arregló en 1.27.110.
 
 1. **[B]** Un `for` sobre un iterador propio cuyo `impl` lleva bounds (`impl<V: Ord>
    Iterator<V> for InRange<V>`) **rompe los dos motores**: la VM aborta con «ICE: the checker
@@ -193,6 +193,9 @@ marcados en el código. El punto 12 apareció con 1.27.107 y se arregló en 1.27
    un `if`, pero solo si es un tipo concreto: dentro de una función genérica (el caso de
    `satisfier_of(st, t, any_term(…), …)` y `range.full()` en `dep_span`) sigue pidiendo el `let`
    anotado. No hay `none::<V>()`, y ahora la doc lo dice.
+   **✅ 1.27.129**: dentro de una función genérica `V` ya se infiere del argumento hermano y de la
+   otra rama del `if` (VM y nativo); `pubgrub.ray` pasa `any_term(…)` y `range.full()` sin `let`
+   anotado. Los argumentos de tipo explícitos siguen sin existir, como dice la doc.
 8. **[B]** `print(x)` ignora un `impl Show` escrito a mano (imprime `Plain { n: 1 }`), mientras
    `to_string(x)` y `"${x}"` sí lo usan. Y al revés en genéricos: `to_string(p)` y `"${p}"` con `p:
    P`, `P: Show`, no compilan («to_string only converts int/…»); hay que escribir `p.show()`.
