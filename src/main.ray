@@ -373,10 +373,7 @@ fn cmd_bench(a: Args) -> Result<int, string> {
     var sizes = [a.packages / 4, a.packages / 2, a.packages];
     sizes = sort.dedup(sizes);
     var total = 0;
-    for family in [
-        "random",
-        "hard"
-    ] {
+    for family in ["random", "hard"] {
         for n in sizes {
             if (n < 2) {
                 continue;

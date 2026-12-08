@@ -399,10 +399,7 @@ fn resolve_conflict<P: MapKey + Eq, V: Ord>(st: State<P, V>, conflict: int) -> R
         var i = 0;
         while (i < inc.terms.len()) {
             let t = inc.terms[i];
-            // typed let: a generic call whose `V` only a sibling argument fixes is not inferred
-            // when that `V` is itself a type parameter (#358)
-            let anything: Term<P, V> = any_term(term_pkg(t));
-            let s = satisfier_of(st, t, anything, st.assigns.len());
+            let s = satisfier_of(st, t, any_term(term_pkg(t)), st.assigns.len());
             if (s > sat) {
                 sat = s;
                 term_i = i;
@@ -421,9 +418,7 @@ fn resolve_conflict<P: MapKey + Eq, V: Ord>(st: State<P, V>, conflict: int) -> R
         while (i < inc.terms.len()) {
             if (i != term_i) {
                 let t = inc.terms[i];
-                // typed let: same as above (#358)
-                let anything: Term<P, V> = any_term(term_pkg(t));
-                let s = satisfier_of(st, t, anything, st.assigns.len());
+                let s = satisfier_of(st, t, any_term(term_pkg(t)), st.assigns.len());
                 if (s >= 0 && st.assigns[s].level > prev) {
                     prev = st.assigns[s].level;
                 }
@@ -558,11 +553,8 @@ fn dep_span<P: MapKey + Eq, V: Ord + Eq>(
     while (hi + 1 < vs.len() && same_dep(st, p, vs[hi + 1], q, r)) {
         hi = hi + 1;
     }
-    // typed let: `V` of `range.full()` is not inferred from the other `if` branch when `V` is
-    // a type parameter (#358)
-    let whole: Range<V> = range.full();
-    let low = if (lo == 0) { whole } else { range.at_least(vs[lo]) };
-    let high = if (hi == vs.len() - 1) { whole } else { range.below(vs[hi + 1]) };
+    let low = if (lo == 0) { range.full() } else { range.at_least(vs[lo]) };
+    let high = if (hi == vs.len() - 1) { range.full() } else { range.below(vs[hi + 1]) };
     range.intersect(low, high)
 }
 
