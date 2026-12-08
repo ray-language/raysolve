@@ -2,7 +2,7 @@
 name = "raysolve"
 version = "0.1.0"
 license = "Apache-2.0"
-# 1.27.129: re-measured (../findings/open/raysolve-1.27.129.md): generic calls infer their type
+# 1.27.129: re-measured (../findings/closed/2026-12/raysolve-1.27.129.md): generic calls infer their type
 # parameters from a sibling argument or the other if branch inside generic code (#358).
 raylang = "1.27.129"
 
